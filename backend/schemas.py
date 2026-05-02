@@ -56,7 +56,7 @@ class Channel(ChannelBase):
 class TaskBase(BaseModel):
     title: str
     description: Optional[str] = None
-    status: str = "todo"
+    status: str = "YET_TO_START"
     assignee_id: Optional[int] = None
 
 class TaskCreate(TaskBase):
@@ -65,6 +65,7 @@ class TaskCreate(TaskBase):
 class TaskUpdate(TaskBase):
     title: Optional[str] = None
     status: Optional[str] = None
+    assignee_id: Optional[int] = None
 
 class Task(TaskBase):
     id: int
@@ -72,6 +73,7 @@ class Task(TaskBase):
     reporter_id: int
     created_at: datetime
     updated_at: datetime
+    collaborators: List[User] = []
     class Config:
         from_attributes = True
 
@@ -90,3 +92,25 @@ class Message(MessageBase):
     created_at: datetime
     class Config:
         from_attributes = True
+
+# Hotlists
+class HotlistBase(BaseModel):
+    name: str
+
+class HotlistCreate(HotlistBase):
+    pass
+
+class Hotlist(HotlistBase):
+    id: int
+    user_id: int
+    created_at: datetime
+    tasks: List[Task] = []
+    class Config:
+        from_attributes = True
+
+class CollaboratorAdd(BaseModel):
+    user_id: int
+
+class TaskPaginated(BaseModel):
+    items: List[Task]
+    total: int

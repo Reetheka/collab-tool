@@ -1,7 +1,22 @@
-from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, DateTime, Text
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, DateTime, Text, Table
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from database import Base
+
+# Association Tables
+task_collaborators = Table(
+    "task_collaborators",
+    Base.metadata,
+    Column("task_id", Integer, ForeignKey("tasks.id"), primary_key=True),
+    Column("user_id", Integer, ForeignKey("users.id"), primary_key=True)
+)
+
+hotlist_tasks = Table(
+    "hotlist_tasks",
+    Base.metadata,
+    Column("hotlist_id", Integer, ForeignKey("hotlists.id"), primary_key=True),
+    Column("task_id", Integer, ForeignKey("tasks.id"), primary_key=True)
+)
 
 class User(Base):
     __tablename__ = "users"
@@ -16,6 +31,10 @@ class User(Base):
     workspace_memberships = relationship("WorkspaceMember", back_populates="user")
     messages = relationship("Message", back_populates="sender")
     tasks_assigned = relationship("Task", foreign_keys="Task.assignee_id", back_populates="assignee")
+    tasks_created = relationship("Task", foreign_keys="Task.reporter_id", back_populates="reporter")
+    
+    collaborated_tasks = relationship("Task", secondary=task_collaborators, back_populates="collaborators")
+    hotlists = relationship("Hotlist", back_populates="owner")
 
 class Workspace(Base):
     __tablename__ = "workspaces"
@@ -73,7 +92,7 @@ class Task(Base):
     workspace_id = Column(Integer, ForeignKey("workspaces.id"))
     title = Column(String, index=True)
     description = Column(Text, nullable=True)
-    status = Column(String, default="todo") # todo, in_progress, done
+    status = Column(String, default="YET_TO_START") # YET_TO_START, IN_PROGRESS, COMPLETED, VERIFIED
     assignee_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     reporter_id = Column(Integer, ForeignKey("users.id"))
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -81,5 +100,19 @@ class Task(Base):
 
     workspace = relationship("Workspace", foreign_keys=[workspace_id], back_populates="tasks")
     assignee = relationship("User", foreign_keys=[assignee_id], back_populates="tasks_assigned")
-    reporter = relationship("User", foreign_keys=[reporter_id])
+    reporter = relationship("User", foreign_keys=[reporter_id], back_populates="tasks_created")
     messages = relationship("Message", back_populates="task")
+    
+    collaborators = relationship("User", secondary=task_collaborators, back_populates="collaborated_tasks")
+    hotlists = relationship("Hotlist", secondary=hotlist_tasks, back_populates="tasks")
+
+class Hotlist(Base):
+    __tablename__ = "hotlists"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    owner = relationship("User", back_populates="hotlists")
+    tasks = relationship("Task", secondary=hotlist_tasks, back_populates="hotlists")
