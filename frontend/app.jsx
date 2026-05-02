@@ -23,7 +23,6 @@ const nextStatus = {
     'VERIFIED': null
 };
 
-// ... Login Component stays similar ...
 const Login = ({ onLogin }) => {
     const [isLogin, setIsLogin] = useState(true);
     const [email, setEmail] = useState('');
@@ -53,36 +52,36 @@ const Login = ({ onLogin }) => {
     };
 
     return (
-        <div className="flex items-center justify-center h-screen bg-gray-100">
+        <main className="flex items-center justify-center h-screen bg-gray-100" aria-label="Login Page">
             <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
                 <h2 className="text-3xl font-bold text-center mb-6 text-dark">{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
-                {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4">{error}</div>}
+                {error && <div className="bg-red-100 text-red-700 p-3 rounded mb-4" role="alert">{error}</div>}
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {!isLogin && (
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Full Name</label>
-                            <input type="text" required value={fullName} onChange={e => setFullName(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
+                            <label className="block text-sm font-medium text-gray-700" htmlFor="full-name">Full Name</label>
+                            <input id="full-name" type="text" required value={fullName} onChange={e => setFullName(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
                         </div>
                     )}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Email</label>
-                        <input type="email" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="email">Email</label>
+                        <input id="email" type="email" required value={email} onChange={e => setEmail(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Password</label>
-                        <input type="password" required value={password} onChange={e => setPassword(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
+                        <label className="block text-sm font-medium text-gray-700" htmlFor="password">Password</label>
+                        <input id="password" type="password" required value={password} onChange={e => setPassword(e.target.value)} className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-primary focus:border-primary" />
                     </div>
-                    <button type="submit" className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-indigo-700">
+                    <button type="submit" className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-indigo-700 focus:ring-2 focus:ring-offset-2 focus:ring-primary">
                         {isLogin ? 'Sign In' : 'Sign Up'}
                     </button>
                 </form>
                 <div className="mt-6 text-center">
-                    <button onClick={() => setIsLogin(!isLogin)} className="text-sm text-primary hover:text-indigo-500">
+                    <button onClick={() => setIsLogin(!isLogin)} className="text-sm text-primary hover:text-indigo-500 focus:underline">
                         {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Log in'}
                     </button>
                 </div>
             </div>
-        </div>
+        </main>
     );
 };
 
@@ -91,10 +90,10 @@ const TaskCard = ({ task, onStatusChange, user }) => {
     const canAdvance = isCreatorOrAssignee && nextStatus[task.status];
 
     return (
-        <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-3">
+        <article className="bg-white p-4 rounded-lg shadow-sm border border-gray-200 mb-3" aria-labelledby={`task-title-${task.id}`}>
             <div className="flex justify-between items-start mb-2">
-                <h4 className="font-medium text-gray-900">{task.title}</h4>
-                <span className={`text-xs px-2 py-1 rounded-full font-bold ${statusColors[task.status]}`}>
+                <h4 id={`task-title-${task.id}`} className="font-medium text-gray-900">{task.title}</h4>
+                <span className={`text-xs px-2 py-1 rounded-full font-bold ${statusColors[task.status]}`} role="status">
                     {task.status.replace(/_/g, ' ')}
                 </span>
             </div>
@@ -102,12 +101,13 @@ const TaskCard = ({ task, onStatusChange, user }) => {
             {canAdvance && (
                 <button 
                     onClick={() => onStatusChange(task.id, nextStatus[task.status])}
-                    className="w-full py-1 text-xs bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded text-gray-700 transition-colors"
+                    className="w-full py-1 text-xs bg-gray-50 hover:bg-gray-100 border border-gray-300 rounded text-gray-700 transition-colors focus:ring-2 focus:ring-primary"
+                    aria-label={`Mark task ${task.title} as ${nextStatus[task.status].replace(/_/g, ' ')}`}
                 >
                     Mark as {nextStatus[task.status].replace(/_/g, ' ')}
                 </button>
             )}
-        </div>
+        </article>
     );
 }
 
@@ -135,18 +135,18 @@ const PersonalTasksView = ({ type, user }) => {
     };
 
     return (
-        <div className="p-6 h-full flex flex-col bg-gray-50">
+        <section className="p-6 h-full flex flex-col bg-gray-50" aria-label={type === 'assigned' ? 'Assigned Tasks' : 'Created Tasks'}>
             <h2 className="text-2xl font-bold mb-6 text-gray-800">{type === 'assigned' ? 'Tasks Assigned to Me' : 'Tasks I Created'}</h2>
-            <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
                 {tasks.map(t => <TaskCard key={t.id} task={t} onStatusChange={handleStatusChange} user={user} />)}
-                {tasks.length === 0 && <div className="text-gray-500 col-span-full text-center py-10">No tasks found.</div>}
+                {tasks.length === 0 && <div className="text-gray-500 col-span-full text-center py-10" role="status">No tasks found.</div>}
             </div>
-            <div className="mt-4 flex justify-between items-center bg-white p-4 rounded shadow-sm">
-                <button disabled={page === 0} onClick={() => setPage(p => p - 1)} className="px-4 py-2 border rounded disabled:opacity-50">Previous</button>
+            <nav className="mt-4 flex justify-between items-center bg-white p-4 rounded shadow-sm" aria-label="Pagination">
+                <button disabled={page === 0} onClick={() => setPage(p => p - 1)} className="px-4 py-2 border rounded disabled:opacity-50 focus:ring-2 focus:ring-primary">Previous</button>
                 <span className="text-sm text-gray-600">Page {page + 1} (Total: {total})</span>
-                <button disabled={(page+1)*10 >= total} onClick={() => setPage(p => p + 1)} className="px-4 py-2 border rounded disabled:opacity-50">Next</button>
-            </div>
-        </div>
+                <button disabled={(page+1)*10 >= total} onClick={() => setPage(p => p + 1)} className="px-4 py-2 border rounded disabled:opacity-50 focus:ring-2 focus:ring-primary">Next</button>
+            </nav>
+        </section>
     );
 };
 
@@ -170,15 +170,15 @@ const HotlistsView = ({ user }) => {
     };
 
     return (
-        <div className="p-6 bg-gray-50 h-full overflow-y-auto">
+        <section className="p-6 bg-gray-50 h-full overflow-y-auto" aria-label="My Hotlists">
             <h2 className="text-2xl font-bold mb-6 text-gray-800">My Hotlists</h2>
-            <form onSubmit={createHotlist} className="mb-8 flex space-x-2">
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Hotlist Name" className="px-4 py-2 border rounded shadow-sm focus:ring-primary focus:outline-none" />
-                <button className="bg-primary text-white px-6 py-2 rounded shadow-sm font-medium hover:bg-indigo-700">Create</button>
+            <form onSubmit={createHotlist} className="mb-8 flex space-x-2" aria-label="Create Hotlist">
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder="Hotlist Name" className="px-4 py-2 border rounded shadow-sm focus:ring-primary focus:outline-none" aria-label="New Hotlist Name" />
+                <button className="bg-primary text-white px-6 py-2 rounded shadow-sm font-medium hover:bg-indigo-700 focus:ring-2 focus:ring-primary">Create</button>
             </form>
-            <div className="space-y-6">
+            <div className="space-y-6" role="list">
                 {hotlists.map(h => (
-                    <div key={h.id} className="bg-white p-6 rounded-lg shadow border border-gray-100">
+                    <div key={h.id} className="bg-white p-6 rounded-lg shadow border border-gray-100" role="listitem">
                         <h3 className="text-lg font-bold mb-4">{h.name}</h3>
                         {h.tasks && h.tasks.length > 0 ? (
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -188,7 +188,7 @@ const HotlistsView = ({ user }) => {
                     </div>
                 ))}
             </div>
-        </div>
+        </section>
     );
 };
 
@@ -229,18 +229,18 @@ const WorkspaceBoard = ({ workspace, user }) => {
     const columns = ['YET_TO_START', 'IN_PROGRESS', 'COMPLETED', 'VERIFIED'];
 
     return (
-        <div className="p-6 h-full flex flex-col bg-gray-50">
+        <section className="p-6 h-full flex flex-col bg-gray-50" aria-label="Workspace Board">
             <div className="mb-6 flex justify-between items-center">
                 <h2 className="text-2xl font-bold">Workspace Board</h2>
-                <form onSubmit={createTask} className="flex space-x-2">
-                    <input type="text" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Task Title" className="px-3 py-1 border rounded" />
-                    <input type="number" value={assigneeId} onChange={e=>setAssigneeId(e.target.value)} placeholder="Assignee User ID (Optional)" className="px-3 py-1 border rounded w-48" />
-                    <button className="bg-primary text-white px-4 py-1 rounded">Add</button>
+                <form onSubmit={createTask} className="flex space-x-2" aria-label="Quick Task Create">
+                    <input type="text" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Task Title" className="px-3 py-1 border rounded" aria-label="Task Title" />
+                    <input type="number" value={assigneeId} onChange={e=>setAssigneeId(e.target.value)} placeholder="Assignee ID" className="px-3 py-1 border rounded w-32" aria-label="Assignee User ID" />
+                    <button className="bg-primary text-white px-4 py-1 rounded focus:ring-2 focus:ring-primary">Add</button>
                 </form>
             </div>
-            <div className="flex-1 flex space-x-4 overflow-x-auto min-h-0">
+            <div className="flex-1 flex space-x-4 overflow-x-auto min-h-0" role="group" aria-label="Kanban Columns">
                 {columns.map(col => (
-                    <div key={col} className="w-80 flex-shrink-0 flex flex-col bg-gray-100 rounded-lg p-4">
+                    <div key={col} className="w-80 flex-shrink-0 flex flex-col bg-gray-100 rounded-lg p-4" role="list" aria-label={col.replace(/_/g, ' ')}>
                         <h3 className="font-bold text-gray-700 mb-3">{col.replace(/_/g, ' ')}</h3>
                         <div className="flex-1 overflow-y-auto space-y-3">
                             {tasks.filter(t => t.status === col).map(t => (
@@ -250,14 +250,14 @@ const WorkspaceBoard = ({ workspace, user }) => {
                     </div>
                 ))}
             </div>
-        </div>
+        </section>
     );
 };
 
-// ... ChatInterface remains identical or omitted for brevity ...
 const ChatInterface = ({ channel }) => {
     const [messages, setMessages] = useState([]);
     const [input, setInput] = useState('');
+    const [translating, setTranslating] = useState(null);
     const ws = useRef(null);
 
     useEffect(() => {
@@ -277,29 +277,48 @@ const ChatInterface = ({ channel }) => {
         }
     };
 
-    if (!channel) return <div className="flex-1 flex items-center justify-center text-gray-500">Select a channel to start chatting</div>;
+    const translateMessage = async (messageId) => {
+        setTranslating(messageId);
+        try {
+            const res = await axios.post(`${API_BASE}/messages/${messageId}/translate?target_language=en`);
+            setMessages(prev => prev.map(m => m.id === messageId ? res.data : m));
+        } catch (e) {
+            alert("Translation failed. Ensure Google Cloud credentials are configured on the server.");
+        } finally {
+            setTranslating(null);
+        }
+    };
+
+    if (!channel) return <div className="flex-1 flex items-center justify-center text-gray-500" role="status">Select a channel to start chatting</div>;
 
     return (
-        <div className="flex-1 flex flex-col h-full bg-white border-l border-gray-200">
-            <div className="px-6 py-4 border-b border-gray-200 shadow-sm z-10"><h3 className="text-xl font-bold text-gray-800"># {channel.name}</h3></div>
-            <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-50">
+        <main className="flex-1 flex flex-col h-full bg-white border-l border-gray-200" aria-label={`Chat in channel ${channel.name}`}>
+            <header className="px-6 py-4 border-b border-gray-200 shadow-sm z-10"><h3 className="text-xl font-bold text-gray-800"># {channel.name}</h3></header>
+            <div className="flex-1 p-6 overflow-y-auto space-y-4 bg-gray-50" role="log" aria-live="polite">
                 {messages.map((msg, i) => (
-                    <div key={i} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 max-w-3xl">
+                    <article key={i} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 max-w-3xl">
                         <div className="font-bold text-sm text-primary mb-1">User {msg.sender_id}</div>
                         <div className="text-gray-800">{msg.content}</div>
-                    </div>
+                        <button 
+                            onClick={() => translateMessage(msg.id)} 
+                            disabled={translating === msg.id}
+                            className="mt-2 text-xs text-primary hover:underline focus:ring-2 focus:ring-primary outline-none disabled:opacity-50"
+                            aria-label={`Translate message from user ${msg.sender_id}`}
+                        >
+                            {translating === msg.id ? 'Translating...' : 'Translate to English'}
+                        </button>
+                    </article>
                 ))}
             </div>
-            <div className="p-4 bg-white border-t border-gray-200">
+            <footer className="p-4 bg-white border-t border-gray-200">
                 <form onSubmit={sendMessage} className="flex space-x-4">
-                    <input type="text" value={input} onChange={e => setInput(e.target.value)} placeholder="Message..." className="flex-1 px-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-primary" />
-                    <button type="submit" className="bg-primary text-white px-6 py-2 rounded-full font-medium">Send</button>
+                    <input type="text" value={input} onChange={e => setInput(e.target.value)} placeholder="Message..." className="flex-1 px-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Message Input" />
+                    <button type="submit" className="bg-primary text-white px-6 py-2 rounded-full font-medium hover:bg-indigo-700 focus:ring-2 focus:ring-primary">Send</button>
                 </form>
-            </div>
-        </div>
+            </footer>
+        </main>
     );
 };
-
 
 const App = () => {
     const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem('token'));
@@ -308,11 +327,7 @@ const App = () => {
     const [activeWorkspace, setActiveWorkspace] = useState(null);
     const [channels, setChannels] = useState([]);
     const [activeChannel, setActiveChannel] = useState(null);
-    
-    // View state
-    const [view, setView] = useState('board'); // board, assigned, created, hotlists, chat
-    
-    // Form states
+    const [view, setView] = useState('board');
     const [newWorkspaceName, setNewWorkspaceName] = useState('');
     const [newChannelName, setNewChannelName] = useState('');
 
@@ -366,61 +381,56 @@ const App = () => {
 
     return (
         <div className="flex h-screen overflow-hidden bg-white">
-            {/* Sidebar */}
-            <div className="w-64 bg-dark text-white flex flex-col">
+            <nav className="w-64 bg-dark text-white flex flex-col" aria-label="Main Sidebar">
                 <div className="p-4 font-bold text-lg border-b border-gray-700 flex justify-between items-center">
-                    <span>{user.full_name} <span className="text-xs text-gray-400 block">ID: {user.id}</span></span>
-                    <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-white">Logout</button>
+                    <span>{user.full_name} <span className="text-xs text-gray-400 block" aria-hidden="true">ID: {user.id}</span></span>
+                    <button onClick={handleLogout} className="text-xs text-gray-400 hover:text-white focus:underline">Logout</button>
                 </div>
                 
-                {/* Personal Views */}
                 <div className="p-4 space-y-2 border-b border-gray-700">
-                    <button onClick={() => setView('assigned')} className={`w-full text-left px-3 py-2 rounded text-sm ${view === 'assigned' ? 'bg-primary' : 'hover:bg-gray-800'}`}>Assigned to Me</button>
-                    <button onClick={() => setView('created')} className={`w-full text-left px-3 py-2 rounded text-sm ${view === 'created' ? 'bg-primary' : 'hover:bg-gray-800'}`}>Created by Me</button>
-                    <button onClick={() => setView('hotlists')} className={`w-full text-left px-3 py-2 rounded text-sm ${view === 'hotlists' ? 'bg-primary' : 'hover:bg-gray-800'}`}>My Hotlists</button>
+                    <button onClick={() => setView('assigned')} className={`w-full text-left px-3 py-2 rounded text-sm transition-colors focus:ring-2 focus:ring-primary outline-none ${view === 'assigned' ? 'bg-primary' : 'hover:bg-gray-800'}`}>Assigned to Me</button>
+                    <button onClick={() => setView('created')} className={`w-full text-left px-3 py-2 rounded text-sm transition-colors focus:ring-2 focus:ring-primary outline-none ${view === 'created' ? 'bg-primary' : 'hover:bg-gray-800'}`}>Created by Me</button>
+                    <button onClick={() => setView('hotlists')} className={`w-full text-left px-3 py-2 rounded text-sm transition-colors focus:ring-2 focus:ring-primary outline-none ${view === 'hotlists' ? 'bg-primary' : 'hover:bg-gray-800'}`}>My Hotlists</button>
                 </div>
 
-                {/* Workspaces */}
                 <div className="p-4 flex-1 overflow-y-auto">
                     <h3 className="text-xs font-bold text-gray-400 uppercase mb-3">Workspaces</h3>
-                    <div className="space-y-2 mb-6">
+                    <div className="space-y-2 mb-6" role="list">
                         {workspaces.map(ws => (
-                            <div key={ws.id} onClick={() => {setActiveWorkspace(ws); setView('board');}} className={`cursor-pointer px-3 py-2 rounded-md transition-colors ${activeWorkspace?.id === ws.id && view === 'board' ? 'bg-primary text-white' : 'text-gray-300 hover:bg-gray-800'}`}>
+                            <button key={ws.id} onClick={() => {setActiveWorkspace(ws); setView('board');}} className={`w-full text-left px-3 py-2 rounded-md transition-colors focus:ring-2 focus:ring-primary outline-none ${activeWorkspace?.id === ws.id && view === 'board' ? 'bg-primary text-white' : 'text-gray-300 hover:bg-gray-800'}`}>
                                 {ws.name}
-                            </div>
+                            </button>
                         ))}
-                        <form onSubmit={createWorkspace} className="mt-2 flex">
-                            <input type="text" value={newWorkspaceName} onChange={e => setNewWorkspaceName(e.target.value)} placeholder="New Workspace..." className="w-full bg-gray-800 text-sm text-white px-2 py-1 rounded border-none focus:ring-1 focus:ring-primary" />
+                        <form onSubmit={createWorkspace} className="mt-2">
+                            <input type="text" value={newWorkspaceName} onChange={e => setNewWorkspaceName(e.target.value)} placeholder="New Workspace..." className="w-full bg-gray-800 text-sm text-white px-2 py-1 rounded border-none focus:ring-1 focus:ring-primary outline-none" aria-label="Workspace name" />
                         </form>
                     </div>
 
-                    {/* Channels */}
                     {activeWorkspace && (
                         <>
                             <h3 className="text-xs font-bold text-gray-400 uppercase mb-3">Channels</h3>
-                            <div className="space-y-1">
+                            <div className="space-y-1" role="list">
                                 {channels.map(ch => (
-                                    <div key={ch.id} onClick={() => {setActiveChannel(ch); setView('chat');}} className={`cursor-pointer px-3 py-2 rounded-md transition-colors flex items-center ${activeChannel?.id === ch.id && view === 'chat' ? 'bg-gray-800 text-white font-medium' : 'text-gray-400 hover:bg-gray-800'}`}>
+                                    <button key={ch.id} onClick={() => {setActiveChannel(ch); setView('chat');}} className={`w-full text-left px-3 py-2 rounded-md transition-colors flex items-center focus:ring-2 focus:ring-primary outline-none ${activeChannel?.id === ch.id && view === 'chat' ? 'bg-gray-800 text-white font-medium' : 'text-gray-400 hover:bg-gray-800'}`}>
                                         <span className="mr-2 text-gray-500">#</span> {ch.name}
-                                    </div>
+                                    </button>
                                 ))}
-                                <form onSubmit={createChannel} className="mt-2 flex">
-                                    <input type="text" value={newChannelName} onChange={e => setNewChannelName(e.target.value)} placeholder="New Channel..." className="w-full bg-gray-800 text-sm text-white px-2 py-1 rounded border-none focus:ring-1 focus:ring-primary" />
+                                <form onSubmit={createChannel} className="mt-2">
+                                    <input type="text" value={newChannelName} onChange={e => setNewChannelName(e.target.value)} placeholder="New Channel..." className="w-full bg-gray-800 text-sm text-white px-2 py-1 rounded border-none focus:ring-1 focus:ring-primary outline-none" aria-label="Channel name" />
                                 </form>
                             </div>
                         </>
                     )}
                 </div>
-            </div>
+            </nav>
 
-            {/* Main Content Area */}
-            <div className="flex-1 flex flex-col min-w-0">
+            <main className="flex-1 flex flex-col min-w-0 h-screen" role="main">
                 {view === 'board' && <WorkspaceBoard workspace={activeWorkspace} user={user} />}
                 {view === 'chat' && <ChatInterface channel={activeChannel} />}
                 {view === 'assigned' && <PersonalTasksView type="assigned" user={user} />}
                 {view === 'created' && <PersonalTasksView type="created" user={user} />}
                 {view === 'hotlists' && <HotlistsView user={user} />}
-            </div>
+            </main>
         </div>
     );
 };
