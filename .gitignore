@@ -1,0 +1,21 @@
+# Environments
+venv/
+env/
+.env
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database
+*.db
+*.sqlite3
+
+# Node modules (just in case)
+node_modules/
+dist/
+
+# OS generated files
+.DS_Store
+Thumbs.db
